@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golf 抽籤 App</title>
+<style>
+
+body {
+
+  font-family: Arial;
+
+  text-align: center;
+
+  background: #f2f2f2;
+
+  padding: 15px;
+
+}
+
+h1 { margin: 10px 0; }
+
+#wheel {
+
+  height: 60px;
+
+  width: 300px;
+
+  margin: 20px auto;
+
+  border: 2px solid #333;
+
+  border-radius: 12px;
+
+  background: white;
+
+  overflow: hidden;
+
+  font-size: 24px;
+
+  font-weight: bold;
+
+  line-height: 60px;
+
+}
+
+#rolling {
+
+  transition: transform 2.5s cubic-bezier(.1,.8,.2,1);
+
+}
+
+button, input {
+
+  padding: 10px;
+
+  font-size: 16px;
+
+  margin: 5px;
+
+  border-radius: 8px;
+
+}
+
+#result {
+
+  font-size: 22px;
+
+  margin-top: 10px;
+
+  font-weight: bold;
+
+  color: darkgreen;
+
+}
+
+a.map-btn {
+
+  display: inline-block;
+
+  margin-top: 10px;
+
+  padding: 10px 15px;
+
+  background: #4285F4;
+
+  color: white;
+
+  text-decoration: none;
+
+  border-radius: 8px;
+
+}
+
+ul { list-style: none; padding: 0; }
+
+li { margin: 5px; }
+</style>
+</head>
+<body>
+<h1>🏌️ Golf 抽籤 App</h1>
+<div id="wheel">
+<div id="rolling"></div>
+</div>
+<button onclick="spin()">🎯 開始抽籤</button>
+<div id="result"></div>
+<div id="mapLink"></div>
+<hr>
+<h3>管理球場</h3>
+<input id="courseInput" placeholder="新增球場">
+<button onclick="addCourse()">新增</button>
+<ul id="courseList"></ul>
+<script>
+
+let courses = JSON.parse(localStorage.getItem("golfCourses")) || [
+ "Pattana Golf Club Thailand",
+ "Greenwood Golf Pattaya",
+ "Bangpra Golf Club",
+ "St. Andrew 2000 Golf Club",
+ "Green Valley Country Club Thailand",
+ "Treasure Hill Golf Club",
+ "Navy Golf Course Sattahip",
+ "Khao Kheow Country Club",
+ "Pattavia Century Golf Club",
+ "Mountain Shadow Golf Club",
+ "Lake Side Golf Club Pattaya",
+ "Burapha Golf Club",
+ "Hermes Golf Club",
+ "Pattaya Country Club",
+ "Pleasant Valley Golf & Country Club",
+ "The Emerald Golf Club",
+ "Wangjuntr Golf Park"
+];
+const rolling = document.getElementById("rolling");
+
+function save() {
+
+  localStorage.setItem("golfCourses", JSON.stringify(courses));
+
+}
+
+function renderList() {
+
+  const list = document.getElementById("courseList");
+
+  list.innerHTML = "";
+
+  courses.forEach((c,i)=>{
+
+    list.innerHTML += `<li>${c} <button onclick="removeCourse(${i})">❌</button></li>`;
+
+  });
+
+  save();
+
+}
+
+function addCourse() {
+
+  const input = document.getElementById("courseInput");
+
+  if (input.value.trim()) {
+
+    courses.push(input.value.trim());
+
+    input.value = "";
+
+    renderList();
+
+  }
+
+}
+
+function removeCourse(i) {
+
+  courses.splice(i,1);
+
+  renderList();
+
+}
+
+function spin() {
+
+  if (!courses.length) return;
+
+  let loop = [];
+
+  for(let i=0;i<20;i++) loop = loop.concat(courses);
+
+  rolling.innerHTML = loop.map(c=>`<div>${c}</div>`).join("");
+
+  const index = Math.floor(Math.random()*courses.length);
+
+  const offset = index + courses.length*10;
+
+  rolling.style.transition = "none";
+
+  rolling.style.transform = "translateY(0)";
+
+  rolling.offsetHeight;
+
+  rolling.style.transition = "transform 2.5s cubic-bezier(.1,.8,.2,1)";
+
+  rolling.style.transform = `translateY(-${offset*60}px)`;
+
+  setTimeout(()=>{
+
+    const chosen = courses[index];
+
+    document.getElementById("result").innerText = "🎉 本週去打：" + chosen;
+
+    const url = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(chosen);
+
+    document.getElementById("mapLink").innerHTML =
+
+      `<a class="map-btn" href="${url}" target="_blank">📍 在 Google Maps 開啟導航</a>`;
+
+  },2600);
+
+}
+
+renderList();
+</script>
+</body>
+</html>
+ Google 地图 
+在 Google 地图上查找本地商户、查看卫星地图、查询公交和驾车路线。
+ 
